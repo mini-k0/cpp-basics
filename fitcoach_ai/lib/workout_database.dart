@@ -30,7 +30,7 @@ class WorkoutDatabase {
 
     _database = await openDatabase(
       path,
-      version: 4,
+      version: 5,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
@@ -42,6 +42,8 @@ class WorkoutDatabase {
             weight REAL NOT NULL,
             reps INTEGER NOT NULL,
             sets INTEGER NOT NULL,
+            carbs_grams REAL,
+            fat_grams REAL,
             created_at TEXT NOT NULL
           )
         ''');
@@ -104,6 +106,16 @@ class WorkoutDatabase {
         }
         if (oldVersion < 4) {
           await _createFoodsTable(db);
+        }
+
+        if (oldVersion < 5) {
+          await db.execute(
+            'ALTER TABLE nutrition_records ADD COLUMN carbs_grams REAL',
+          );
+
+          await db.execute(
+            'ALTER TABLE nutrition_records ADD COLUMN fat_grams REAL',
+          );
         }
       },
     );
